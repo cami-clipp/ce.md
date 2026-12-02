@@ -303,7 +303,7 @@ footer { padding:100px 48px 48px; border-top:1px solid var(--border); background
 <section class="hero">
   <div class="hero-video-wrap" aria-hidden="true">
     <div class="hero-video-card">
-      <video autoplay muted loop playsinline preload="auto" poster="IG/hero-poster.jpg">
+      <video id="heroVideo" autoplay muted loop playsinline preload="auto" poster="IG/hero-poster.jpg">
         <source src="IG/hero-videoweb.mp4" type="video/mp4">
       </video>
     </div>
@@ -626,6 +626,16 @@ footer { padding:100px 48px 48px; border-top:1px solid var(--border); background
       setTimeout(function(){ word.classList.add('floating'); }, letters.length*110 + 300);
     }, 550);
   }, 10000);
+})();
+
+// Forzar autoplay mudo del video del hero (por si el navegador/app lo bloquea)
+(function(){
+  const heroVideo = document.getElementById('heroVideo');
+  if(!heroVideo) return;
+  function tryPlay(){ heroVideo.muted = true; heroVideo.play().catch(()=>{}); }
+  tryPlay();
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) tryPlay(); });
+  ['click','touchstart','scroll'].forEach(ev => document.addEventListener(ev, tryPlay, {once:true, passive:true}));
 })();
 
 // Cursor lamparita
