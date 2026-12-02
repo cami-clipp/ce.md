@@ -628,14 +628,32 @@ footer { padding:100px 48px 48px; border-top:1px solid var(--border); background
   }, 10000);
 })();
 
-// Forzar autoplay mudo del video del hero (por si el navegador/app lo bloquea)
+// Forzar autoplay mudo del video del hero (webviews como Instagram lo bloquean seguido)
 (function(){
   const heroVideo = document.getElementById('heroVideo');
   if(!heroVideo) return;
-  function tryPlay(){ heroVideo.muted = true; heroVideo.play().catch(()=>{}); }
+  heroVideo.defaultMuted = true;
+  heroVideo.muted = true;
+  heroVideo.setAttribute('muted', '');
+
+  function tryPlay(){
+    heroVideo.muted = true;
+    const p = heroVideo.play();
+    if(p && p.catch) p.catch(()=>{});
+  }
+
   tryPlay();
+  ['loadedmetadata','loadeddata','canplay','canplaythrough'].forEach(ev => heroVideo.addEventListener(ev, tryPlay));
   document.addEventListener('visibilitychange', () => { if(!document.hidden) tryPlay(); });
-  ['click','touchstart','scroll'].forEach(ev => document.addEventListener(ev, tryPlay, {once:true, passive:true}));
+  ['click','touchstart','touchend','scroll','pointerdown'].forEach(ev => document.addEventListener(ev, tryPlay, {passive:true}));
+
+  // reintento insistente los primeros segundos, por si el webview lo frena silenciosamente
+  let tries = 0;
+  const retry = setInterval(() => {
+    tries++;
+    if(heroVideo.paused) tryPlay(); else clearInterval(retry);
+    if(tries > 20) clearInterval(retry);
+  }, 500);
 })();
 
 // Cursor lamparita
