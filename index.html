@@ -708,16 +708,19 @@ footer .footer-cta:hover{background:var(--vb)}
     }
     var cuerpo = new URLSearchParams({ _subject: 'Consulta desde la web: ' + datos.get('empresa'), _template: 'table' });
     campos.forEach(function (c) { var v = valor(datos, c[1]); if (v) cuerpo.append(c[0], v); });
-    boton.disabled = true; avisar('Enviando…');
+    boton.disabled = true; avisar('Enviando… puede tardar unos segundos.');
+    // Sin un límite, si el servicio no responde el aviso queda en «Enviando» para siempre.
+    var corte = new AbortController(), reloj = setTimeout(function () { corte.abort(); }, 15000);
     try {
-      var r = await fetch(f.dataset.envio, { method: 'POST', headers: { Accept: 'application/json' }, body: cuerpo });
+      var r = await fetch(f.dataset.envio, { method: 'POST', headers: { Accept: 'application/json' }, body: cuerpo, signal: corte.signal });
       if (!r.ok || String((await r.json()).success) !== 'true') throw new Error('rechazado');
       f.reset();
       if (agenda.dataset.agenda) avisar('Recibido. Si quieren, elijan ya el día y la hora:', agenda.dataset.agenda, 'Agendar la reunión');
       else avisar('Recibido. Les contestamos nosotros.');
     } catch (error) {
-      avisar('No se pudo enviar.', linkWhatsApp(datos), 'Mandarlo por WhatsApp');
+      avisar(error.name === 'AbortError' ? 'No pudimos confirmar el envío.' : 'No se pudo enviar.', linkWhatsApp(datos), 'Mandarlo por WhatsApp');
     }
+    clearTimeout(reloj);
     boton.disabled = false;
   });
 })();
