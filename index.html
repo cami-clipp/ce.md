@@ -333,14 +333,24 @@ footer .footer-cta:hover{background:var(--vb)}
 #lo-que-no-se-ve .punto,footer .punto,footer .pieza.punto .frente,html.oscuro .punto,html.oscuro .pieza.punto .frente{color:#A8E2BD!important}
 #lo-que-no-se-ve .section-label{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.2)!important}
 #lo-que-no-se-ve .section-label::before,html.oscuro .section-label::before{background:#A8E2BD!important}</style>
-<!-- Microsoft Clarity: mide qué hace la gente en la web -->
-<script type="text/javascript">
-(function(c,l,a,r,i,t,y){
-c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-})(window, document, "clarity", "script", "zwjr1s0659");
-</script>
+<style>
+/* Aviso de cookies */
+.ck{position:fixed;left:12px;right:12px;bottom:12px;z-index:400;max-width:720px;margin:0 auto;background:#0F3541;color:#fff;border:1px solid rgba(168,226,189,.35);border-radius:16px;padding:16px 18px;display:flex;gap:16px;align-items:center;box-shadow:0 10px 40px rgba(0,0,0,.3);font:400 14px/1.5 'Hanken Grotesk',Helvetica,Arial,sans-serif}
+.ck[hidden]{display:none}
+.ck p{margin:0;flex:1}
+.ck a{color:#A8E2BD;text-underline-offset:3px}
+.ck-b{display:flex;gap:8px;flex-shrink:0}
+.ck button{font:500 14px/1 'Hanken Grotesk',Helvetica,Arial,sans-serif;border-radius:999px;padding:12px 16px;cursor:pointer;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff}
+.ck button.si{background:#A8E2BD;border-color:#A8E2BD;color:#0F3541}
+.ck button:focus-visible,.ck a:focus-visible{outline:2px solid #A8E2BD;outline-offset:2px}
+@media(max-width:600px){.ck{flex-direction:column;align-items:stretch;gap:12px}.ck-b button{flex:1}}
+.footer-legal{margin:22px 0 0;font-size:13px;color:#A8A8A8}
+.footer-legal a{color:#A8A8A8;text-underline-offset:3px}
+.footer-legal a:hover{color:#fff}
+#contacto .c-aviso:empty{display:none}
+#contacto .c-legal{margin:0;font-size:13px;line-height:1.5;color:var(--suave);text-align:center}
+#contacto .c-legal a{color:var(--tinta);font-weight:500;text-decoration:underline;text-underline-offset:3px}
+</style>
 </head>
 <body>
 
@@ -604,8 +614,8 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
       <h2 class="section-title display">Dos personas,<br><span class="lc">un mismo proceso.</span></h2>
     </div>
     <div class="equipo-fotos reveal">
-      <img src="IG/equipo/rocco.jpg" alt="Rocco Chiavassa" width="640" height="800" loading="lazy">
-      <img src="IG/equipo/camila.jpg?v=2" alt="Camila Aguilar" width="640" height="800" loading="lazy">
+      <img src="IG/equipo/rocco.jpg?v=2" alt="Rocco Chiavassa" width="640" height="800" loading="lazy">
+      <img src="IG/equipo/camila.jpg?v=4" alt="Camila Aguilar" width="640" height="800" loading="lazy">
     </div>
     <div class="equipo-row reveal">
       <p>Somos <strong>Rocco Chiavassa</strong>, a cargo de la dirección de marketing y el análisis de resultados, y <strong>Camila Aguilar</strong>, que lidera la producción audiovisual, la filmación y la edición.</p>
@@ -675,7 +685,8 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
         </div>
       </details>
       <button type="submit" class="btn-primary full">Enviar por WhatsApp</button>
-      <p class="c-aviso full" role="status">Usamos estos datos solo para contactarlos.</p>
+      <p class="c-aviso full" role="status"></p>
+      <p class="c-legal full">Usamos estos datos para responder su consulta y para enviarles novedades por mail. Pueden pedir la baja cuando quieran. <a href="privacidad.html">Privacidad</a></p>
     </form>
   </div>
 </section>
@@ -746,7 +757,60 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     </a>
   <p class="footer-sub">Consultores externos de marketing digital · Rafaela, Argentina</p>
   <a href="https://www.instagram.com/ce.md.marketing/" target="_blank" class="footer-ig">@ce.md.marketing en Instagram</a>
+  <p class="footer-legal"><a href="privacidad.html">Privacidad y cookies</a> · <a href="#cookies" data-cookies>Configurar cookies</a></p>
 </footer>
+
+<!-- Aviso de cookies: la web no usa ninguna salvo las de medición (Microsoft Clarity), y solo se cargan si aceptan. -->
+<div class="ck" id="ck" role="dialog" aria-label="Cookies" hidden>
+  <p>Usamos cookies de medición (Microsoft Clarity) para ver cómo se usa la web y mejorarla. <a href="privacidad.html">Más&nbsp;info</a></p>
+  <div class="ck-b">
+    <button type="button" id="ckNo">Solo las necesarias</button>
+    <button type="button" class="si" id="ckSi">Aceptar</button>
+  </div>
+</div>
+<script>
+(function () {
+  var CLAVE = 'cemd-cookies', ID_CLARITY = 'zwjr1s0659';
+  var caja = document.getElementById('ck');
+  function leer() { try { return localStorage.getItem(CLAVE); } catch (e) { return null; } }
+  function guardar(v) { try { localStorage.setItem(CLAVE, v); } catch (e) {} }
+  function cargarClarity() {
+    if (window.clarity) return;
+    (function (c, l, a, r, i, t, y) {
+      c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+      t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i;
+      y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+    })(window, document, 'clarity', 'script', ID_CLARITY);
+  }
+  // Borra las cookies propias de Clarity (las de Microsoft son de otro dominio y las borra el navegador).
+  function borrarClarity() {
+    var partes = location.hostname.split('.'), dominios = ['', location.hostname, '.' + location.hostname];
+    if (partes.length > 2) dominios.push('.' + partes.slice(-2).join('.'));
+    ['_clck', '_clsk'].forEach(function (n) {
+      dominios.forEach(function (d) {
+        document.cookie = n + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + (d ? '; domain=' + d : '');
+      });
+    });
+  }
+  function decidir(v) {
+    var yaCargado = !!window.clarity;
+    guardar(v); caja.hidden = true;
+    if (v === 'si') { cargarClarity(); return; }
+    borrarClarity();
+    if (yaCargado) location.reload();
+  }
+  document.getElementById('ckSi').addEventListener('click', function () { decidir('si'); });
+  document.getElementById('ckNo').addEventListener('click', function () { decidir('no'); });
+  function abrir() { caja.hidden = false; document.getElementById('ckSi').focus(); }
+  document.querySelectorAll('[data-cookies]').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); abrir(); });
+  });
+  var elegido = leer();
+  if (elegido === 'si') cargarClarity();
+  if (location.hash === '#cookies') abrir();
+  else if (elegido !== 'si' && elegido !== 'no') caja.hidden = false;
+})();
+</script>
 
 <script>
 // Logo 3D: las piezas llegan desde su rincón, se arman, flotan, y cada 10 s se separan y se rearman
