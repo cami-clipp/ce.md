@@ -329,15 +329,17 @@ footer .footer-cta:hover{background:var(--vb)}
 #lo-que-no-se-ve .section-label::before,html.oscuro .section-label::before{background:#A8E2BD!important}</style>
 <style>
 /* Aviso de cookies */
-.ck{position:fixed;left:12px;right:12px;bottom:12px;z-index:400;max-width:720px;margin:0 auto;background:#0F3541;color:#fff;border:1px solid rgba(168,226,189,.35);border-radius:16px;padding:16px 18px;display:flex;gap:16px;align-items:center;box-shadow:0 10px 40px rgba(0,0,0,.3);font:400 14px/1.5 'Hanken Grotesk',Helvetica,Arial,sans-serif}
+.ck{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,24,30,.66);font:400 17px/1.5 'Hanken Grotesk',Helvetica,Arial,sans-serif}
 .ck[hidden]{display:none}
-.ck p{margin:0;flex:1}
+html.ck-abierto{overflow:hidden}
+.ck-caja{width:100%;max-width:420px;max-height:100%;overflow:auto;background:#0F3541;color:#fff;border:1px solid rgba(168,226,189,.35);border-radius:20px;padding:26px 22px 12px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.ck p{margin:0 0 20px}
 .ck a{color:#A8E2BD;text-underline-offset:3px}
-.ck-b{display:flex;gap:8px;flex-shrink:0}
-.ck button{font:500 14px/1 'Hanken Grotesk',Helvetica,Arial,sans-serif;border-radius:999px;padding:12px 16px;cursor:pointer;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff}
-.ck button.si{background:#A8E2BD;border-color:#A8E2BD;color:#0F3541}
+.ck button{display:block;width:100%;border:0;background:transparent;cursor:pointer;font-family:'Hanken Grotesk',Helvetica,Arial,sans-serif}
+.ck button.si{background:#A8E2BD;color:#0F3541;border-radius:999px;padding:18px;font-size:18px;font-weight:600;line-height:1}
+.ck button.no{margin-top:4px;padding:14px;color:rgba(255,255,255,.82);font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .ck button:focus-visible,.ck a:focus-visible{outline:2px solid #A8E2BD;outline-offset:2px}
-@media(max-width:600px){.ck{flex-direction:column;align-items:stretch;gap:12px}.ck-b button{flex:1}}
+@media(max-width:600px){.ck{align-items:flex-end;padding:12px}}
 .footer-legal{margin:22px 0 0;font-size:13px;color:#A8A8A8}
 .footer-legal a{color:#A8A8A8;text-underline-offset:3px}
 .footer-legal a:hover{color:#fff}
@@ -661,7 +663,9 @@ footer .footer-cta:hover{background:var(--vb)}
     aviso.textContent = texto;
     if (!url) return;
     var a = document.createElement('a');
-    a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = rotulo;
+    // Los datos del formulario no quedan escritos en el enlace: las herramientas de medición leen su dirección al tocarlo.
+    a.href = url.split('?')[0]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = rotulo;
+    a.addEventListener('click', function (e) { e.preventDefault(); window.open(url, '_blank', 'noopener'); });
     aviso.append(' ', a);
   }
   // Si el dato que falla está plegado, abrirlo para que se vea el aviso.
@@ -686,6 +690,7 @@ footer .footer-cta:hover{background:var(--vb)}
       if (!r.ok || String((await r.json()).success) !== 'true') throw new Error('rechazado');
       f.reset();
       if (window.gtag) window.gtag('event', 'generate_lead');
+      if (window.fbq) window.fbq('track', 'Lead');
       if (agenda.dataset.agenda) avisar('Recibido. Si quieren, elijan ya el día y la hora:', agenda.dataset.agenda, 'Agendar la reunión');
       else avisar('Recibido. Les contestamos nosotros.');
     } catch (error) {
@@ -711,18 +716,18 @@ footer .footer-cta:hover{background:var(--vb)}
   <p class="footer-legal"><a href="privacidad.html">Privacidad y cookies</a> · <a href="#cookies" data-cookies>Configurar cookies</a></p>
 </footer>
 
-<!-- Aviso de cookies: la web no usa ninguna salvo las de medición (Microsoft Clarity y Google Analytics), y solo se cargan si aceptan. -->
-<div class="ck" id="ck" role="dialog" aria-label="Cookies" hidden>
-  <p>Usamos cookies de medición (Microsoft Clarity y Google Analytics) para ver cómo se usa la web y mejorarla. <a href="privacidad.html">Más&nbsp;info</a></p>
-  <div class="ck-b">
-    <button type="button" id="ckNo">Solo las necesarias</button>
-    <button type="button" class="si" id="ckSi">Aceptar</button>
+<!-- Aviso de cookies: la web no usa ninguna salvo las de medición y publicidad (Microsoft Clarity, Google Analytics y Meta), y solo se cargan si aceptan. -->
+<div class="ck" id="ck" role="dialog" aria-modal="true" aria-label="Cookies" aria-describedby="ckTxt" hidden>
+  <div class="ck-caja">
+    <p id="ckTxt">Usamos cookies de Google, Meta y Microsoft para mejorar la web y nuestra publicidad. <a href="privacidad.html">Más&nbsp;info</a></p>
+    <button type="button" class="si" id="ckSi">Aceptar y seguir</button>
+    <button type="button" class="no" id="ckNo">Solo las necesarias</button>
   </div>
 </div>
 <script>
 (function () {
-  // La clave cambió al sumar Google Analytics: a quien había aceptado solo Clarity se le vuelve a preguntar.
-  var CLAVE = 'cemd-cookies-2', ID_CLARITY = 'zwjr1s0659', ID_GA = 'G-R18TG31SZ3';
+  // La clave cambia cada vez que se suma una herramienta: a quien había aceptado se le vuelve a preguntar.
+  var CLAVE = 'cemd-cookies-3', ID_CLARITY = 'zwjr1s0659', ID_GA = 'G-R18TG31SZ3', ID_META = '29573754782282053';
   var caja = document.getElementById('ck');
   function leer() { try { return localStorage.getItem(CLAVE); } catch (e) { return null; } }
   function guardar(v) { try { localStorage.setItem(CLAVE, v); } catch (e) {} }
@@ -745,44 +750,70 @@ footer .footer-cta:hover{background:var(--vb)}
     s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID_GA;
     document.head.appendChild(s);
   }
-  function cargar() { cargarClarity(); cargarAnalytics(); }
-  // Borra las cookies propias de Clarity y Analytics (las de Microsoft son de otro dominio y las borra el navegador).
+  function cargarMeta() {
+    if (window.fbq) return;
+    var f = window.fbq = function () { if (f.callMethod) f.callMethod.apply(f, arguments); else f.queue.push(arguments); };
+    window._fbq = f; f.push = f; f.loaded = true; f.version = '2.0'; f.queue = [];
+    var s = document.createElement('script');
+    s.async = true; s.src = 'https://connect.facebook.net/en_US/fbevents.js';
+    document.head.appendChild(s);
+    // Sin configuración automática: Meta no lee botones ni campos de la página, solo recibe lo que se manda desde acá.
+    f('set', 'autoConfig', false, ID_META);
+    f('init', ID_META);
+    f('track', 'PageView');
+  }
+  function cargar() { cargarClarity(); cargarAnalytics(); cargarMeta(); }
+  // Borra las cookies propias de las tres herramientas (las de otros dominios las borra el navegador).
   function borrarCookies() {
     var partes = location.hostname.split('.'), dominios = ['', location.hostname, '.' + location.hostname];
     if (partes.length > 2) dominios.push('.' + partes.slice(-2).join('.'));
-    ['_clck', '_clsk', '_ga', '_ga_' + ID_GA.slice(2)].forEach(function (n) {
+    ['_clck', '_clsk', '_ga', '_ga_' + ID_GA.slice(2), '_fbp', '_fbc'].forEach(function (n) {
       dominios.forEach(function (d) {
         document.cookie = n + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + (d ? '; domain=' + d : '');
       });
     });
   }
   function decidir(v) {
-    var yaCargado = !!(window.clarity || window.gtag);
-    guardar(v); caja.hidden = true;
+    var yaCargado = !!(window.clarity || window.gtag || window.fbq);
+    guardar(v); mostrar(false);
     if (v === 'si') { cargar(); return; }
     window['ga-disable-' + ID_GA] = true;
+    if (window.fbq) window.fbq('consent', 'revoke');
     borrarCookies();
     if (yaCargado) location.reload();
   }
   document.getElementById('ckSi').addEventListener('click', function () { decidir('si'); });
   document.getElementById('ckNo').addEventListener('click', function () { decidir('no'); });
-  function abrir() { caja.hidden = false; document.getElementById('ckSi').focus(); }
+  // Mientras hay que elegir, el resto de la página no se puede tocar, recorrer ni desplazar.
+  function mostrar(si) {
+    caja.hidden = !si;
+    document.documentElement.classList.toggle('ck-abierto', si);
+    Array.prototype.forEach.call(document.body.children, function (el) { if (el !== caja && el.tagName !== 'SCRIPT') el.inert = si; });
+  }
+  function abrir() { mostrar(true); document.getElementById('ckSi').focus({ preventScroll: true }); }
+  // Con Escape se cierra solo si ya habían elegido y la volvieron a abrir.
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !caja.hidden && leer()) mostrar(false); });
   document.querySelectorAll('[data-cookies]').forEach(function (a) {
     a.addEventListener('click', function (e) { e.preventDefault(); abrir(); });
   });
-  // Con las cookies aceptadas, Analytics cuenta los toques a WhatsApp y a la agenda.
+  // Con las cookies aceptadas, Analytics y Meta cuentan los toques a WhatsApp y a la agenda.
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[href]');
-    if (!a || !window.gtag) return;
-    if (a.href.indexOf('wa.me/') > -1) window.gtag('event', 'click_whatsapp');
-    else if (a.href.indexOf('calendar.app.google') > -1) window.gtag('event', 'click_agenda');
+    if (!a) return;
+    if (a.href.indexOf('wa.me/') > -1) {
+      if (window.gtag) window.gtag('event', 'click_whatsapp');
+      if (window.fbq) window.fbq('track', 'Contact');
+    } else if (a.href.indexOf('calendar.app.google') > -1) {
+      if (window.gtag) window.gtag('event', 'click_agenda');
+      if (window.fbq) window.fbq('track', 'Schedule');
+    }
   });
   var elegido = leer();
   // Quien ya había rechazado sigue rechazado.
-  if (!elegido) { try { if (localStorage.getItem('cemd-cookies') === 'no') elegido = 'no'; } catch (e) {} }
+  if (!elegido) { try { if ((localStorage.getItem('cemd-cookies-2') || localStorage.getItem('cemd-cookies')) === 'no') elegido = 'no'; } catch (e) {} }
   if (elegido === 'si') cargar();
   if (location.hash === '#cookies') abrir();
-  else if (elegido !== 'si' && elegido !== 'no') caja.hidden = false;
+  else if (elegido !== 'si' && elegido !== 'no') abrir();
 })();
 </script>
 
