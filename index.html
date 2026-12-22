@@ -685,6 +685,7 @@ footer .footer-cta:hover{background:var(--vb)}
       var r = await fetch(f.dataset.envio, { method: 'POST', headers: { Accept: 'application/json' }, body: cuerpo, signal: corte.signal });
       if (!r.ok || String((await r.json()).success) !== 'true') throw new Error('rechazado');
       f.reset();
+      if (window.gtag) window.gtag('event', 'generate_lead');
       if (agenda.dataset.agenda) avisar('Recibido. Si quieren, elijan ya el día y la hora:', agenda.dataset.agenda, 'Agendar la reunión');
       else avisar('Recibido. Les contestamos nosotros.');
     } catch (error) {
@@ -710,9 +711,9 @@ footer .footer-cta:hover{background:var(--vb)}
   <p class="footer-legal"><a href="privacidad.html">Privacidad y cookies</a> · <a href="#cookies" data-cookies>Configurar cookies</a></p>
 </footer>
 
-<!-- Aviso de cookies: la web no usa ninguna salvo las de medición (Microsoft Clarity), y solo se cargan si aceptan. -->
+<!-- Aviso de cookies: la web no usa ninguna salvo las de medición (Microsoft Clarity y Google Analytics), y solo se cargan si aceptan. -->
 <div class="ck" id="ck" role="dialog" aria-label="Cookies" hidden>
-  <p>Usamos cookies de medición (Microsoft Clarity) para ver cómo se usa la web y mejorarla. <a href="privacidad.html">Más&nbsp;info</a></p>
+  <p>Usamos cookies de medición (Microsoft Clarity y Google Analytics) para ver cómo se usa la web y mejorarla. <a href="privacidad.html">Más&nbsp;info</a></p>
   <div class="ck-b">
     <button type="button" id="ckNo">Solo las necesarias</button>
     <button type="button" class="si" id="ckSi">Aceptar</button>
@@ -720,7 +721,8 @@ footer .footer-cta:hover{background:var(--vb)}
 </div>
 <script>
 (function () {
-  var CLAVE = 'cemd-cookies', ID_CLARITY = 'zwjr1s0659';
+  // La clave cambió al sumar Google Analytics: a quien había aceptado solo Clarity se le vuelve a preguntar.
+  var CLAVE = 'cemd-cookies-2', ID_CLARITY = 'zwjr1s0659', ID_GA = 'G-R18TG31SZ3';
   var caja = document.getElementById('ck');
   function leer() { try { return localStorage.getItem(CLAVE); } catch (e) { return null; } }
   function guardar(v) { try { localStorage.setItem(CLAVE, v); } catch (e) {} }
@@ -732,21 +734,34 @@ footer .footer-cta:hover{background:var(--vb)}
       y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
     })(window, document, 'clarity', 'script', ID_CLARITY);
   }
-  // Borra las cookies propias de Clarity (las de Microsoft son de otro dominio y las borra el navegador).
-  function borrarClarity() {
+  function cargarAnalytics() {
+    window['ga-disable-' + ID_GA] = false;
+    if (window.gtag) return;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', ID_GA, { allow_google_signals: false, allow_ad_personalization_signals: false });
+    var s = document.createElement('script');
+    s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID_GA;
+    document.head.appendChild(s);
+  }
+  function cargar() { cargarClarity(); cargarAnalytics(); }
+  // Borra las cookies propias de Clarity y Analytics (las de Microsoft son de otro dominio y las borra el navegador).
+  function borrarCookies() {
     var partes = location.hostname.split('.'), dominios = ['', location.hostname, '.' + location.hostname];
     if (partes.length > 2) dominios.push('.' + partes.slice(-2).join('.'));
-    ['_clck', '_clsk'].forEach(function (n) {
+    ['_clck', '_clsk', '_ga', '_ga_' + ID_GA.slice(2)].forEach(function (n) {
       dominios.forEach(function (d) {
         document.cookie = n + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + (d ? '; domain=' + d : '');
       });
     });
   }
   function decidir(v) {
-    var yaCargado = !!window.clarity;
+    var yaCargado = !!(window.clarity || window.gtag);
     guardar(v); caja.hidden = true;
-    if (v === 'si') { cargarClarity(); return; }
-    borrarClarity();
+    if (v === 'si') { cargar(); return; }
+    window['ga-disable-' + ID_GA] = true;
+    borrarCookies();
     if (yaCargado) location.reload();
   }
   document.getElementById('ckSi').addEventListener('click', function () { decidir('si'); });
@@ -755,8 +770,17 @@ footer .footer-cta:hover{background:var(--vb)}
   document.querySelectorAll('[data-cookies]').forEach(function (a) {
     a.addEventListener('click', function (e) { e.preventDefault(); abrir(); });
   });
+  // Con las cookies aceptadas, Analytics cuenta los toques a WhatsApp y a la agenda.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href]');
+    if (!a || !window.gtag) return;
+    if (a.href.indexOf('wa.me/') > -1) window.gtag('event', 'click_whatsapp');
+    else if (a.href.indexOf('calendar.app.google') > -1) window.gtag('event', 'click_agenda');
+  });
   var elegido = leer();
-  if (elegido === 'si') cargarClarity();
+  // Quien ya había rechazado sigue rechazado.
+  if (!elegido) { try { if (localStorage.getItem('cemd-cookies') === 'no') elegido = 'no'; } catch (e) {} }
+  if (elegido === 'si') cargar();
   if (location.hash === '#cookies') abrir();
   else if (elegido !== 'si' && elegido !== 'no') caja.hidden = false;
 })();
