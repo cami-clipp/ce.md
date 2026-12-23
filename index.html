@@ -120,8 +120,8 @@ nav.scrolled{border-bottom-color:var(--linea)}
 .hero{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:min(100vh,940px);padding:96px 48px 56px}
 .hero>*{position:relative;z-index:1}
 .hero .logo3d{align-self:center;margin-bottom:6px}
-.hero .hero-video-wrap{position:absolute;right:66px;bottom:70px;z-index:1;perspective:1400px;pointer-events:none;transition:translate .4s cubic-bezier(.16,1,.3,1)}
-.hero-video-card{width:min(38vw,540px);aspect-ratio:16/9;border-radius:22px;overflow:hidden;transform:rotate(6deg) rotateY(-12deg);box-shadow:0 50px 80px -30px rgba(20,20,20,.55),0 18px 30px -18px rgba(20,20,20,.35);animation:floatCard 6s ease-in-out infinite;background:var(--alt)}
+.hero .hero-video-wrap{position:absolute;right:96px;bottom:60px;z-index:1;perspective:1400px;pointer-events:none;transition:translate .4s cubic-bezier(.16,1,.3,1)}
+.hero-video-card{width:min(21vw,300px,36vh);aspect-ratio:9/16;border-radius:22px;overflow:hidden;transform:rotate(6deg) rotateY(-12deg);box-shadow:0 50px 80px -30px rgba(20,20,20,.55),0 18px 30px -18px rgba(20,20,20,.35);animation:floatCard 6s ease-in-out infinite;background:var(--alt)}
 .hero-video-card video{width:100%;height:100%;object-fit:cover;display:block}
 @keyframes floatCard{0%,100%{transform:rotate(6deg) rotateY(-12deg) translateY(0)}50%{transform:rotate(3.5deg) rotateY(-6deg) translateY(-22px)}}
 .section-label{display:inline-flex;align-items:center;gap:9px;font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;background:var(--pildora);border:1px solid var(--linea);padding:8px 16px;border-radius:999px}
@@ -278,7 +278,7 @@ footer .footer-cta:hover{background:var(--vb)}
 
 @media(max-width:1180px){
   .hero .hero-video-wrap{position:relative;order:10;align-self:center;right:auto;bottom:auto;margin-top:48px}
-  .hero-video-card{width:min(80vw,460px)}
+  .hero-video-card{width:min(68vw,300px)}
 }
 @media(max-width:960px){
   nav{padding:0 20px}
@@ -369,8 +369,8 @@ html.ck-abierto{overflow:hidden}
 <section class="hero">
   <div class="hero-video-wrap" aria-hidden="true">
     <div class="hero-video-card">
-      <video id="heroVideo" autoplay muted loop playsinline preload="auto" poster="IG/hero-poster.jpg">
-        <source src="IG/hero-videoweb.mp4" type="video/mp4">
+      <video id="heroVideo" autoplay muted loop playsinline preload="auto" poster="IG/hero-vertical.jpg">
+        <source src="IG/hero-vertical.mp4" type="video/mp4">
       </video>
     </div>
   </div>
